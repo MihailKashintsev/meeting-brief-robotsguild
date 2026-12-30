@@ -46,7 +46,7 @@ test('OpenRouter restricts provider to DeepSeek model',async()=>{
  await assert.rejects(summarize(transcript,{env:{LLM_PROVIDER:'openrouter',LLM_MODEL:'openrouter/free',LLM_API_KEY:'fake'},fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
 });
 test('provider failures mapped to clear statuses, no response secret leak',async()=>{
- for(const [status,code] of [[429,'RATE'],[401,'PROVIDER_ACCESS'],[402,'PROVIDER_ACCESS'],[500,'PROVIDER']]){
+ for(const [status,code] of [[429,'RATE'],[401,'PROVIDER_ACCESS'],[402,'PROVIDER_QUOTA'],[500,'PROVIDER']]){
   await assert.rejects(summarize(transcript,{env,fetchImpl:async()=>new Response('private response body',{status})}),e=>e.code===code&&!e.message.includes('private response body'));
  }
 });
