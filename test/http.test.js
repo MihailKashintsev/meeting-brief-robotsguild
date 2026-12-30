@@ -22,3 +22,21 @@ test('HTTP integration: access, method, content, validation, result',async t=>{
 });
 
 test('public deploy refuses requests without a sufficiently strong reviewer code',async t=>{ for(const review of ['', 'short']){const server=http.createServer(makeHandler({env:{VERCEL:'1',LLM_API_KEY:'fake',REVIEW_ACCESS_CODE:review},fetchImpl:async()=>assert.fail('never call model')}));await new Promise(r=>server.listen(0,'127.0.0.1',r));const result=await fetch('http://127.0.0.1:'+server.address().port,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Текст'})});assert.equal(result.status,503);await new Promise(r=>server.close(r));}});
+
+test('Vercel HTTP handler gates access before using the per-request platform token',async t=>{
+ const credentials=[];
+ const server=http.createServer(makeHandler({env:{VERCEL:'1',LLM_PROVIDER:'vercel',REVIEW_ACCESS_CODE:'review-test-long'},fetchImpl:async(url,opts)=>{
+  credentials.push(opts.headers.Authorization);return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(fixture)}}]}));
+ }}));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const url='http://127.0.0.1:'+server.address().port;
+ const post=(token,code='review-test-long',text='Обсудили результаты.')=>fetch(url,{method:'POST',headers:{'X-Review-Code':code,'Content-Type':'application/json',...(token?{'x-vercel-oidc-token':token}:{})},body:JSON.stringify({text})});
+ assert.equal((await post('test-token','wrong')).status,403);
+ assert.equal((await post('test-token','review-test-long',' ')).status,400);
+ assert.equal((await post(undefined)).status,503);
+ assert.deepEqual(credentials,[]);
+ assert.equal((await post('token-one')).status,200);
+ assert.equal((await post('token-two')).status,200);
+ assert.deepEqual(credentials,['Bearer token-one','Bearer token-two']);
+});

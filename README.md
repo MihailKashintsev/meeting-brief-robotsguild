@@ -42,12 +42,15 @@ npm start
 npm test
 ```
 
+Для Vercel AI Gateway укажите `LLM_PROVIDER=vercel` и `LLM_MODEL=deepseek/deepseek-v4.1-flash` (DeepSeek V4.1 Flash), включите OpenID Connect в настройках Security проекта. На Vercel функция берёт короткоживущий OIDC-токен из заголовка платформы на каждом запросе и передаёт его в `Authorization: Bearer` только на фиксированный официальный Gateway URL. Старые `LLM_API_KEY` и `LLM_BASE_URL` не используются. Локально можно получить токен через `vercel env pull` (действует 12 часов) или настроить отдельно согласованный `AI_GATEWAY_API_KEY`. Не передавайте ключ или токен в клиент и не сохраняйте их в Git. Проверяйте доступный бесплатный остаток и отсутствие платного тарифа/пополнения; устанавливайте жёсткий проектный лимит до включения API. [Документация OIDC](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc), [модель](https://vercel.com/ai-gateway/models/deepseek/deepseek-v4.1-flash), [цены](https://vercel.com/docs/ai-gateway/pricing).
+
 Переменные окружения:
 
 | Переменная | Назначение |
 |---|---|
-| `LLM_PROVIDER` | `deepseek` по умолчанию, `openrouter` или `twelver` |
-| `LLM_API_KEY` | Секретный серверный ключ, обязательный для реальной обработки |
+| `LLM_PROVIDER` | `deepseek` по умолчанию, `openrouter`, `twelver` или `vercel` |
+| `LLM_API_KEY` | Секретный серверный ключ для DeepSeek/OpenRouter/Twelver, для Vercel не требуется |
+| `VERCEL_OIDC_TOKEN` / `AI_GATEWAY_API_KEY` | Только локальный Vercel Gateway; на Vercel токен автоматически выдаётся на каждый вызов функции |
 | `LLM_MODEL` | Идентификатор модели, по умолчанию текущий DeepSeek Flash |
 | `LLM_BASE_URL` | Только Twelver: выданный провайдером персональный URL (хранится как секрет) |
 | `REVIEW_ACCESS_CODE` | Код для ограниченной демонстрации, обязательный на Vercel/в production (не менее 12 символов; передаётся проверяющему отдельно) |
@@ -60,11 +63,11 @@ npm test
 Репозиторий готов к импорту в Vercel (локальный старт и serverless-функция используют общий обработчик):
 
 1. Импортируйте этот репозиторий как новый отдельный проект, не затрагивая существующие развёртывания.
-2. Установите Node.js 22+ и задайте `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, при Twelver также `LLM_BASE_URL`, и `REVIEW_ACCESS_CODE` в Environment Variables.
+2. Установите Node.js 22+ и задайте `LLM_PROVIDER`, `LLM_MODEL`, `REVIEW_ACCESS_CODE` и необходимые конкретному провайдеру переменные (для Vercel Gateway включите OIDC вместо API-ключа) в Environment Variables.
 3. Разверните проект. Статика берётся из `public`, API — из `api/summarize.js`.
 4. Проверьте публичный URL: пустой ввод, пример с пятницей, случай без задач и повтор запроса после ошибки. Передайте проверяющему URL и код демо. Перед запуском установите жёсткий лимит расходов на стороне LLM-провайдера. Код для демонстрации должен быть случайным и не короче 12 символов. Локальный лимитер допускает 12 запусков за 10 минут на экземпляр сервера; из-за масштабирования serverless он не заменяет глобальный лимит расходов.
 
-[Vercel: Hobby](https://vercel.com/docs/plans/hobby), [Vercel Functions](https://vercel.com/docs/functions/runtimes). Доступность бесплатного тарифа и лимиты нужно проверить на выбранной учётной записи. Публичный адрес не указан здесь до проверенного развёртывания.
+[Vercel: Hobby](https://vercel.com/docs/plans/hobby), [Vercel Functions](https://vercel.com/docs/functions/runtimes). Доступность бесплатного тарифа и лимиты нужно проверить на выбранной учётной записи. Публичная демонстрация: https://meeting-brief-robotsguild.vercel.app/ (код доступа передаётся отдельно; интеграцию реального LLM необходимо проверить после настройки провайдера).
 
 ## Архитектура
 

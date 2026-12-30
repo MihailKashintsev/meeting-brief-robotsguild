@@ -61,3 +61,22 @@ test('Twelver official URL + explicit DeepSeek model, prompt-only JSON contract'
 test('Twelver prevents arbitrary endpoints and unapproved model',async()=>{for(const base of ['http://twelver.ru/api/ai/foo/v1','https://twelver.ru.evil.invalid/api/ai/foo/v1','https://twelver.ru/api/ai/foo/v1?x=y','https://twelver.ru@evil.invalid/api/ai/foo/v1','https://twelver.ru:9000/api/ai/foo/v1','https://twelver.ru/api/other/foo/v1'])await assert.rejects(summarize(transcript,{env:{LLM_PROVIDER:'twelver',LLM_BASE_URL:base,LLM_API_KEY:'fake'},fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');await assert.rejects(summarize(transcript,{env:{LLM_PROVIDER:'twelver',LLM_BASE_URL:'https://twelver.ru/api/ai/foo/v1',LLM_API_KEY:'fake',LLM_MODEL:'auto'},fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');});
 
 test('Twelver .app official alternate host is allowed',async()=>{const result=await summarize(transcript,{env:{LLM_PROVIDER:'twelver',LLM_BASE_URL:'https://twelver.app/api/ai/test_config-123/v1',LLM_API_KEY:'fake',LLM_MODEL:'deepseek-flash'},fetchImpl:async(url)=>{assert.equal(url,'https://twelver.app/api/ai/test_config-123/v1/chat/completions');return provider(example)();}});assert.deepEqual(result,example);});
+
+test('Vercel authenticates with each invocation token, fixed model and endpoint; ignores stale secret',async()=>{
+ const runtime={VERCEL:'1',LLM_PROVIDER:'vercel',LLM_API_KEY:'other-provider-invalid',VERCEL_OIDC_TOKEN:'stale'};
+ for(const token of ['oidc-first-test','oidc-rotated-test']){
+  const result=await summarize(transcript,{env:runtime,oidcToken:token,fetchImpl:async(url,options)=>{
+   assert.equal(url,'https://ai-gateway.vercel.sh/v1/chat/completions');
+   assert.equal(options.headers.Authorization,'Bearer '+token);assert.equal(options.redirect,'error');
+   const body=JSON.parse(options.body);assert.equal(body.model,'deepseek/deepseek-v4.1-flash');assert.equal(body.response_format.type,'json_object');assert.equal(body.reasoning.effort,'none');
+   return provider(example)();
+  }});assert.deepEqual(result,example);
+ }
+ await assert.rejects(summarize(transcript,{env:runtime,fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
+});
+test('Vercel local credentials never use incoming header, and reject alternate model',async()=>{
+ const local={LLM_PROVIDER:'vercel',VERCEL_OIDC_TOKEN:'local-oidc-test'};
+ await summarize(transcript,{env:local,oidcToken:'forged-header',fetchImpl:async(url,options)=>{assert.equal(options.headers.Authorization,'Bearer local-oidc-test');return provider(example)();}});
+ await assert.rejects(summarize(transcript,{env:{LLM_PROVIDER:'vercel'},oidcToken:'forged-header',fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
+ await assert.rejects(summarize(transcript,{env:{...local,LLM_MODEL:'openai/gpt-5.5'},fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
+});
