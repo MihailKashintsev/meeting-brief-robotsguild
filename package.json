@@ -1,0 +1,15 @@
+{
+  "name": "meeting-brief",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A meeting transcript to structured brief and actionable tasks.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  }
+}

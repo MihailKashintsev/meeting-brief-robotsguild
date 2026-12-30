@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Из расшифровки встречи — в краткое резюме и задачи."><meta name="color-scheme" content="light"><title>Конспект · Итоги встреч</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script></head>
+<body>
+<header class="topbar"><div class="top-inner"><a class="brand" href="/" aria-label="Конспект, главная"><span class="brand-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v9A1.5 1.5 0 0 1 19 17.5H10L5 21v-3.5A1.5 1.5 0 0 1 3.5 16V7A1.5 1.5 0 0 1 5 5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9.5h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>конспект<span class="brand-dot">.</span></span></a><span class="header-caption">Рабочее пространство <span aria-hidden="true">/</span> Итоги встреч</span><div class="top-right"><span class="status-dot"></span> Без хранения данных</div></div></header>
+<main class="shell">
+  <section class="intro"><div class="eyebrow"><span class="step-line"></span> МЕНЬШЕ РУТИНЫ. БОЛЬШЕ ЯСНОСТИ.</div><h1>Встреча закончилась.<br><span>Дальше — по плану.</span></h1><p>Вставьте расшифровку и получите краткий итог, список договорённостей и конкретные задачи. Без вымышленных сроков.</p></section>
+  <div class="workspace">
+   <section class="panel input-panel" aria-labelledby="input-title">
+    <div class="panel-head"><div class="num">01</div><div><h2 id="input-title">Расшифровка</h2><p>Исходный текст встречи</p></div><button class="text-btn" id="sample" type="button">Загрузить пример <span aria-hidden="true">↗</span></button></div>
+    <div class="input-content"><label for="transcript" class="field-label">Текст встречи</label><textarea id="transcript" placeholder="Например: команда обсудила запуск проекта..." maxlength="18000" spellcheck="false"></textarea><div class="meta"><span id="charcount">0 / 18 000</span><button type="button" class="text-btn clear" id="clear" hidden>Очистить</button></div>
+    <div class="note"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.4 8.3 7 10 4.6-1.7 7-5.5 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Текст передаётся модели ИИ только после запуска. Приложение не сохраняет его на сервере. Не добавляйте конфиденциальную информацию.</span></div>
+    <div id="access" hidden><label class="field-label" for="code">Код доступа к демо</label><input id="code" type="password" placeholder="Код от автора" autocomplete="off"></div>
+    <button class="primary" type="button" id="run"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Сформировать итог</span><span class="button-arrow" aria-hidden="true">→</span></button>
+    <div class="alert" role="alert" id="error" hidden></div></div>
+   </section>
+   <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
+    <div class="panel-head"><div class="num num-result">02</div><div><h2 id="result-title">Итог встречи</h2><p id="result-subtitle">Резюме и список задач</p></div><button type="button" class="text-btn" id="copy" hidden>Копировать</button></div>
+    <div id="live-status" role="status" class="sr-only"></div>
+    <div id="empty" class="result-empty"><div class="illustration" aria-hidden="true"><div class="paper paper-back"></div><div class="paper paper-front"><i></i><i></i><i></i><span class="checkmark">✓</span></div><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span></div><h3>Здесь появится итог</h3><p>После обработки вы увидите главное: о чём договорились, что нужно сделать и кто за это отвечает.</p><div class="empty-pills"><span>Резюме</span><span>Задачи</span><span>Сроки</span></div></div>
+    <div id="loading" class="loading" hidden><div class="loading-top"><span class="spinner" aria-hidden="true"></span><strong>Анализируем встречу…</strong><p>Модель выделяет договорённости, задачи и явные сроки.</p></div><div class="skeleton"><i></i><i></i><i></i><b></b><i></i><i></i></div></div>
+    <div id="results" class="results" hidden><div class="result-summary"><div class="section-label"><span class="badge-icon">≋</span><h3>Краткое резюме</h3></div><p id="summary"></p></div><div class="result-tasks"><div class="section-label"><span class="badge-icon">✓</span><h3>Задачи</h3><span class="count-pill" id="task-count"></span></div><div id="tasks"></div></div></div>
+   </section>
+  </div>
+  <footer class="footer"><span><strong>конспект.</strong> Прототип для рабочих встреч</span><span>Результат ИИ следует проверить перед использованием.</span></footer>
+</main>
+</body></html>
