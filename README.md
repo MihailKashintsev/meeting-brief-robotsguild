@@ -44,12 +44,14 @@ npm test
 
 Для Vercel AI Gateway укажите `LLM_PROVIDER=vercel` и `LLM_MODEL=deepseek/deepseek-v4.1-flash` (DeepSeek V4.1 Flash), включите OpenID Connect в настройках Security проекта. На Vercel функция берёт короткоживущий OIDC-токен из заголовка платформы на каждом запросе и передаёт его в `Authorization: Bearer` только на фиксированный официальный Gateway URL. Старые `LLM_API_KEY` и `LLM_BASE_URL` не используются. Локально можно получить токен через `vercel env pull` (действует 12 часов) или настроить отдельно согласованный `AI_GATEWAY_API_KEY`. Не передавайте ключ или токен в клиент и не сохраняйте их в Git. Проверяйте доступный бесплатный остаток и отсутствие платного тарифа/пополнения; устанавливайте жёсткий проектный лимит до включения API. [Документация OIDC](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc), [модель](https://vercel.com/ai-gateway/models/deepseek/deepseek-v4.1-flash), [цены](https://vercel.com/docs/ai-gateway/pricing).
 
+Для бесплатной демонстрации через Vaaya: `LLM_PROVIDER=vaaya`, `LLM_MODEL=deepseek/deepseek-v4.1-flash:free`, `LLM_API_KEY` — выданный Vaaya серверный ключ. Используется только фиксированный `https://vaaya.ai/api/llm/v1/chat/completions` и строго бесплатная модель с `:free`; платная модель, автоподбор и резервные платные маршруты запрещены. На 30 декабря 2026 года провайдер заявляет 200 000 токенов в сутки и 30 запросов в минуту; при исчерпании бесплатного лимита запросы отклоняются с HTTP 429 без автоматической оплаты. Проверьте текущий бесплатный лимит и условия ключа перед использованием. Не добавляйте кредит. [Официальное описание Vaaya](https://vaaya.ai/free-llm-api/deepseek-v4-1-flash).
+
 Переменные окружения:
 
 | Переменная | Назначение |
 |---|---|
-| `LLM_PROVIDER` | `deepseek` по умолчанию, `openrouter`, `twelver` или `vercel` |
-| `LLM_API_KEY` | Секретный серверный ключ для DeepSeek/OpenRouter/Twelver, для Vercel не требуется |
+| `LLM_PROVIDER` | `deepseek` по умолчанию, `openrouter`, `twelver`, `vercel` или `vaaya` |
+| `LLM_API_KEY` | Секретный серверный ключ для DeepSeek/OpenRouter/Twelver/Vaaya, для Vercel не требуется |
 | `VERCEL_OIDC_TOKEN` / `AI_GATEWAY_API_KEY` | Только локальный Vercel Gateway; на Vercel токен автоматически выдаётся на каждый вызов функции |
 | `LLM_MODEL` | Идентификатор модели, по умолчанию текущий DeepSeek Flash |
 | `LLM_BASE_URL` | Только Twelver: выданный провайдером персональный URL (хранится как секрет) |

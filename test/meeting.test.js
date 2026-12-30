@@ -80,3 +80,14 @@ test('Vercel local credentials never use incoming header, and reject alternate m
  await assert.rejects(summarize(transcript,{env:{LLM_PROVIDER:'vercel'},oidcToken:'forged-header',fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
  await assert.rejects(summarize(transcript,{env:{...local,LLM_MODEL:'openai/gpt-5.5'},fetchImpl:async()=>assert.fail()}),e=>e.code==='CONFIG');
 });
+
+test('Vaaya uses only exact free DeepSeek slug at fixed endpoint, no paid fallback',async()=>{
+ const vaaya={LLM_PROVIDER:'vaaya',LLM_API_KEY:'fake-vaaya-test-key'};
+ const result=await summarize(transcript,{env:vaaya,fetchImpl:async(url,options)=>{
+  assert.equal(url,'https://vaaya.ai/api/llm/v1/chat/completions');assert.equal(options.headers.Authorization,'Bearer fake-vaaya-test-key');assert.equal(options.redirect,'error');
+  const body=JSON.parse(options.body);assert.equal(body.model,'deepseek/deepseek-v4.1-flash:free');assert.equal(body.max_tokens,3000);assert.equal(body.response_format,undefined);
+  return provider(example)();
+ }});assert.deepEqual(result,example);
+ for(const model of ['deepseek/deepseek-v4.1-flash','vaaya/free','vaaya/cheap','deepseek/deepseek-v4-pro'])await assert.rejects(summarize(transcript,{env:{...vaaya,LLM_MODEL:model},fetchImpl:async()=>assert.fail('never call a paid or unspecified route')}),e=>e.code==='CONFIG');
+ let calls=0;await assert.rejects(summarize(transcript,{env:vaaya,fetchImpl:async()=>{calls++;return new Response('quota',{status:429});}}),e=>e.code==='RATE'&&e.message.includes('платного переключения нет'));assert.equal(calls,1);
+});
